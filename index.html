@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is your major right for you?</title>
+<meta name="description" content="A 3-minute student survey about choosing a major.">
+<style>
+  :root { --ink: #17252b; --muted: #55666d; --line: #cbd5d8; --bg: #f3f6f6; --card: #fff; --accent: #0b6b62; --tint: #e0f0ee; --error: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  h1 { font-size: 1.9rem; line-height: 1.15; margin: 0 0 .75rem; }
+  h2 { font-size: 1.15rem; margin: 2.25rem 0 .75rem; color: var(--accent); }
+  .muted { color: var(--muted); font-size: .9rem; font-weight: 400; }
+  fieldset, .field { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 1rem; margin: 0 0 1rem; min-width: 0; }
+  legend { float: left; width: 100%; padding: 0; margin-bottom: .6rem; font-weight: 600; }
+  legend + * { clear: both; }
+  .field label { display: block; font-weight: 600; margin-bottom: .6rem; }
+  .option { display: flex; align-items: center; gap: .7rem; min-height: 44px; padding: .4rem .6rem; border-radius: 8px; cursor: pointer; }
+  .option:has(:checked), .scale label:has(:checked) { background: var(--tint); }
+  input[type=radio], input[type=checkbox] { width: 1.2rem; height: 1.2rem; margin: 0; flex: none; accent-color: var(--accent); }
+  input[type=text], input[type=email], textarea { width: 100%; padding: .7rem; font: inherit; color: inherit; background: #fff; border: 1px solid #84949a; border-radius: 8px; }
+  .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: .25rem; }
+  .scale label { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .6rem 0; border-radius: 8px; cursor: pointer; }
+  .ends { display: flex; justify-content: space-between; }
+  button { width: 100%; padding: 1rem; font: inherit; font-weight: 700; color: #fff; background: var(--accent); border: 0; border-radius: 10px; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  :focus-visible { outline: 3px solid #e09f3e; outline-offset: 2px; }
+  #error { color: var(--error); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <div id="survey">
+    <h1>Is your major right for you?</h1>
+    <p>We're students working on a community service project: an AI app that helps university students see whether their major fits them. Your answers will shape it.</p>
+    <p class="muted">About 3 minutes. Taking part is voluntary and we don't ask for your name. Answers are collected through Formspree and used only for this project.</p>
+
+    <form id="form" action="https://formspree.io/f/xnpdebrk" method="POST">
+      <h2>You and your major</h2>
+      <div class="field">
+        <label for="major">What is your major?</label>
+        <input type="text" id="major" name="major" maxlength="100" required>
+      </div>
+      <fieldset>
+        <legend>What year are you in?</legend>
+        <label class="option"><input type="radio" name="year" value="1" required>First</label>
+        <label class="option"><input type="radio" name="year" value="2">Second</label>
+        <label class="option"><input type="radio" name="year" value="3">Third</label>
+        <label class="option"><input type="radio" name="year" value="4">Fourth</label>
+        <label class="option"><input type="radio" name="year" value="5+">Fifth or above</label>
+      </fieldset>
+      <fieldset>
+        <legend>Why did you choose it? <span class="muted">Pick all that apply (optional)</span></legend>
+        <label class="option"><input type="checkbox" name="reasons" value="Interest">I was interested in it</label>
+        <label class="option"><input type="checkbox" name="reasons" value="Good at it">I was good at related subjects</label>
+        <label class="option"><input type="checkbox" name="reasons" value="Jobs or salary">Job opportunities or salary</label>
+        <label class="option"><input type="checkbox" name="reasons" value="Family">Family influence</label>
+        <label class="option"><input type="checkbox" name="reasons" value="Friends">Friends' influence</label>
+        <label class="option"><input type="checkbox" name="reasons" value="Grades or admission">It's what my grades or admission allowed</label>
+        <label class="option"><input type="checkbox" name="reasons" value="Not sure">I wasn't sure what else to choose</label>
+        <label class="option"><input type="checkbox" name="reasons" value="Other">Another reason</label>
+      </fieldset>
+
+      <h2>How well does it fit?</h2>
+      <fieldset>
+        <legend>My major matches my interests.</legend>
+        <div class="scale">
+          <label><input type="radio" name="fits_interests" value="1" required>1</label>
+          <label><input type="radio" name="fits_interests" value="2">2</label>
+          <label><input type="radio" name="fits_interests" value="3">3</label>
+          <label><input type="radio" name="fits_interests" value="4">4</label>
+          <label><input type="radio" name="fits_interests" value="5">5</label>
+        </div>
+        <div class="ends muted"><span>Strongly disagree</span><span>Strongly agree</span></div>
+      </fieldset>
+      <fieldset>
+        <legend>My major uses my skills and strengths.</legend>
+        <div class="scale">
+          <label><input type="radio" name="fits_skills" value="1" required>1</label>
+          <label><input type="radio" name="fits_skills" value="2">2</label>
+          <label><input type="radio" name="fits_skills" value="3">3</label>
+          <label><input type="radio" name="fits_skills" value="4">4</label>
+          <label><input type="radio" name="fits_skills" value="5">5</label>
+        </div>
+        <div class="ends muted"><span>Strongly disagree</span><span>Strongly agree</span></div>
+      </fieldset>
+      <fieldset>
+        <legend>My major leads to a career I want.</legend>
+        <div class="scale">
+          <label><input type="radio" name="fits_career" value="1" required>1</label>
+          <label><input type="radio" name="fits_career" value="2">2</label>
+          <label><input type="radio" name="fits_career" value="3">3</label>
+          <label><input type="radio" name="fits_career" value="4">4</label>
+          <label><input type="radio" name="fits_career" value="5">5</label>
+        </div>
+        <div class="ends muted"><span>Strongly disagree</span><span>Strongly agree</span></div>
+      </fieldset>
+      <fieldset>
+        <legend>Have you thought about changing your major?</legend>
+        <label class="option"><input type="radio" name="changing_major" value="Never" required>No, never</label>
+        <label class="option"><input type="radio" name="changing_major" value="Sometimes">Yes, sometimes</label>
+        <label class="option"><input type="radio" name="changing_major" value="Seriously">Yes, seriously</label>
+        <label class="option"><input type="radio" name="changing_major" value="Already changed">I already changed it</label>
+      </fieldset>
+
+      <h2>Your strengths and goals</h2>
+      <fieldset>
+        <legend>What are you good at? <span class="muted">Pick all that apply (optional)</span></legend>
+        <label class="option"><input type="checkbox" name="strengths" value="Math and logic">Math and logic</label>
+        <label class="option"><input type="checkbox" name="strengths" value="Technology">Technology</label>
+        <label class="option"><input type="checkbox" name="strengths" value="Science and research">Science and research</label>
+        <label class="option"><input type="checkbox" name="strengths" value="Writing and languages">Writing and languages</label>
+        <label class="option"><input type="checkbox" name="strengths" value="Art and design">Art and design</label>
+        <label class="option"><input type="checkbox" name="strengths" value="Helping or teaching">Helping or teaching people</label>
+        <label class="option"><input type="checkbox" name="strengths" value="Leading and organizing">Leading and organizing</label>
+        <label class="option"><input type="checkbox" name="strengths" value="Hands-on work">Building or fixing things</label>
+      </fieldset>
+      <div class="field">
+        <label for="career">What job or field would you like to work in? <span class="muted">Optional</span></label>
+        <input type="text" id="career" name="career_goal" maxlength="200">
+      </div>
+
+      <h2>The app</h2>
+      <fieldset>
+        <legend>Would you use an AI app to check whether your major fits you?</legend>
+        <label class="option"><input type="radio" name="would_use_app" value="Yes" required>Yes</label>
+        <label class="option"><input type="radio" name="would_use_app" value="Maybe">Maybe</label>
+        <label class="option"><input type="radio" name="would_use_app" value="No">No</label>
+      </fieldset>
+      <div class="field">
+        <label for="wish">What should it help you with most? <span class="muted">Optional</span></label>
+        <textarea id="wish" name="app_wish" rows="3" maxlength="1000"></textarea>
+      </div>
+      <div class="field">
+        <label for="email">Want to try the app when it's ready? Leave your email. <span class="muted">Optional. It will be stored with your answers, so leave it blank to stay anonymous.</span></label>
+        <input type="email" id="email" name="email" autocomplete="email">
+      </div>
+
+      <p id="error" role="alert"></p>
+      <button>Send my answers</button>
+    </form>
+  </div>
+
+  <div id="thanks" tabindex="-1" hidden>
+    <h1>Thank you!</h1>
+    <p>Your answers were sent. You can close this page now.</p>
+  </div>
+</main>
+<script>
+  const form = document.getElementById('form');
+  const error = document.getElementById('error');
+  const button = form.querySelector('button');
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const answers = {};
+    for (const name of new Set(data.keys())) {
+      const value = data.getAll(name).join(', ').trim();
+      if (value) answers[name] = value;
+    }
+    error.textContent = '';
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(answers),
+      });
+      if (!response.ok) throw new Error(response.status);
+      document.getElementById('survey').hidden = true;
+      const thanks = document.getElementById('thanks');
+      thanks.hidden = false;
+      thanks.focus();
+      scrollTo(0, 0);
+    } catch {
+      error.textContent = "Your answers weren't sent. Check your connection and try again. Nothing you entered was lost.";
+      button.disabled = false;
+      button.textContent = 'Send my answers';
+    }
+  });
+</script>
+</body>
+</html>
