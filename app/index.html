@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is your major right for you?</title>
+<style>
+  :root { --ink: #17252b; --muted: #55666d; --line: #cbd5d8; --bg: #f3f6f6; --card: #fff; --accent: #0b6b62; --tint: #e0f0ee; --error: #b3261e; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1.1rem/1.5 system-ui, sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 .75rem; text-wrap: balance; }
+  h1:focus { outline: none; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .75rem; color: var(--accent); }
+  p { margin: 0 0 1rem; }
+  .muted { color: var(--muted); font-size: .95rem; }
+  progress { width: 100%; height: .5rem; margin-bottom: 1.5rem; accent-color: var(--accent); }
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .6rem; margin: 1rem 0; }
+  .option { display: flex; align-items: center; gap: .7rem; min-height: 56px; padding: .6rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+  .option:has(:checked) { background: var(--tint); border-color: var(--accent); }
+  .option input { width: 1.2rem; height: 1.2rem; margin: 0; flex: none; accent-color: var(--accent); }
+  .text { width: 100%; padding: .9rem; margin: 1rem 0; font: inherit; color: inherit; background: #fff; border: 1px solid #84949a; border-radius: 10px; }
+  button { padding: .9rem 1.5rem; font: inherit; font-weight: 700; color: #fff; background: var(--accent); border: 1px solid var(--accent); border-radius: 10px; cursor: pointer; }
+  button.plain { color: var(--accent); background: transparent; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .row { display: flex; gap: .6rem; }
+  .row > :last-child { flex: 1; }
+  :focus-visible { outline: 3px solid #e09f3e; outline-offset: 2px; }
+  .error { color: var(--error); font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; margin-bottom: .6rem; }
+  .card p { margin: .25rem 0 0; }
+  .card header { display: flex; justify-content: space-between; gap: 1rem; font-weight: 700; }
+  .Strong { color: #0b6b62; } .Partial { color: #8a5300; } .Weak { color: #b3261e; }
+  li { margin-bottom: .5rem; }
+  #log { display: grid; gap: .6rem; margin-bottom: .6rem; }
+  .msg { max-width: 88%; padding: .7rem 1rem; border-radius: 12px; background: var(--card); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.user { justify-self: end; background: var(--tint); }
+  #ideas { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .6rem; }
+  #ideas button { padding: .5rem .9rem; font-weight: 500; font-size: 1rem; }
+  #ask .text { margin: 0; flex: 1; min-width: 0; }
+  #ask > :last-child { flex: none; }
+  #again { margin-top: 2rem; }
+</style>
+</head>
+<body>
+<main>
+  <section id="intro">
+    <h1>Is your major right for you?</h1>
+    <p>Answer 6 quick questions. You'll see how well your major fits you, other majors you might like, and what to do next.</p>
+    <p class="muted">It takes about 2 minutes. We don't ask for your name, and your answers are not saved.</p>
+    <button id="start">Start</button>
+  </section>
+
+  <form id="quiz" hidden>
+    <progress id="progress" aria-label="Progress"></progress>
+    <h1 id="question" tabindex="-1"></h1>
+    <p id="hint" class="muted"></p>
+    <div id="field"></div>
+    <p id="quiz-error" class="error" role="alert"></p>
+    <div class="row">
+      <button type="button" id="back" class="plain">Back</button>
+      <button id="next">Next</button>
+    </div>
+  </form>
+
+  <section id="wait" hidden>
+    <h1 tabindex="-1">Looking at your answers…</h1>
+    <p>This can take up to a minute.</p>
+    <progress aria-label="Working"></progress>
+  </section>
+
+  <section id="result" hidden>
+    <h1 id="headline" tabindex="-1"></h1>
+    <p id="summary"></p>
+    <div id="ratings"></div>
+    <h2>Other majors you might like</h2>
+    <div id="majors"></div>
+    <h2>What you can do next</h2>
+    <ol id="steps"></ol>
+    <h2>Have a question?</h2>
+    <div id="log" aria-live="polite"></div>
+    <div id="ideas"></div>
+    <form id="ask" class="row">
+      <input class="text" id="message" maxlength="500" autocomplete="off" placeholder="Type your question" aria-label="Your question" required>
+      <button>Ask</button>
+    </form>
+    <p class="muted" style="margin-top:1.5rem">This was written by a computer program (AI) and it can be wrong. Use it as a starting point, and talk to your academic advisor before you decide anything.</p>
+    <button id="again" class="plain">Start over</button>
+  </section>
+</main>
+<script>
+  const QUESTIONS = [
+    { key: 'major', title: 'What is your major?', type: 'text', placeholder: 'For example: Accounting' },
+    { key: 'enjoys', title: 'What do you enjoy doing?', type: 'checkbox', options: ['Solving puzzles and problems', 'Using computers and technology', 'Drawing, design or music', 'Reading and writing', 'Talking with and helping people', 'Building or fixing things', 'Learning how nature and the body work', 'Business, selling and money'] },
+    { key: 'strengths', title: 'What are you good at?', type: 'checkbox', options: ['Math and logic', 'Technology', 'Science and research', 'Writing and languages', 'Art and design', 'Helping or teaching people', 'Leading and organizing', 'Building or fixing things'] },
+    { key: 'values', title: 'What do you want from a job?', type: 'checkbox', options: ['A good salary', 'A secure job', 'Helping others', 'Being creative', 'Free time for my life', 'Working with people', 'Working on my own', 'Travel or working abroad'] },
+    { key: 'career', title: 'What is your dream job?', type: 'text', optional: true, hint: "Not sure? That's fine, leave it empty.", placeholder: 'For example: Open my own business' },
+    { key: 'feeling', title: 'How do you feel about your classes?', type: 'radio', options: ['I enjoy most of them', 'Some are good, some are not', 'I mostly find them boring', 'I find them too hard', "I haven't started yet"] },
+  ];
+  const IDEAS = ['What jobs can I get with my major?', 'What if I change my major?', 'How do I tell my family?'];
+  const $ = id => document.getElementById(id);
+  const sections = ['intro', 'quiz', 'wait', 'result'];
+  let step = 0, answers = {}, report, messages = [];
+
+  function make(tag, text, className = '') {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    el.className = className;
+    return el;
+  }
+
+  function show(id) {
+    for (const s of sections) $(s).hidden = s !== id;
+    $(id).querySelector('h1').focus();
+    scrollTo(0, 0);
+  }
+
+  function showQuestion() {
+    const q = QUESTIONS[step];
+    $('progress').max = QUESTIONS.length;
+    $('progress').value = step + 1;
+    $('question').textContent = q.title;
+    $('hint').textContent = q.hint || (q.type === 'checkbox' ? 'Pick all that fit you.' : '');
+    $('quiz-error').textContent = '';
+    $('back').hidden = step === 0;
+    $('next').textContent = step === QUESTIONS.length - 1 ? 'See my result' : 'Next';
+    $('field').replaceChildren();
+    if (q.type === 'text') {
+      const input = make('input', '', 'text');
+      Object.assign(input, { name: q.key, maxLength: 100, placeholder: q.placeholder, value: answers[q.key]?.[0] || '', autocomplete: 'off' });
+      input.setAttribute('aria-labelledby', 'question');
+      $('field').append(input);
+    } else {
+      const group = make('div', '', 'options');
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-labelledby', 'question');
+      for (const option of q.options) {
+        const label = make('label', '', 'option');
+        const input = make('input', '');
+        Object.assign(input, { type: q.type, name: q.key, value: option, checked: !!answers[q.key]?.includes(option) });
+        label.append(input, option);
+        group.append(label);
+      }
+      $('field').append(group);
+    }
+    show('quiz');
+    $('field').querySelector('.text')?.focus();
+  }
+
+  function saveAnswer() {
+    const q = QUESTIONS[step];
+    answers[q.key] = new FormData($('quiz')).getAll(q.key).map(v => v.trim()).filter(Boolean);
+    return q.optional || answers[q.key].length > 0;
+  }
+
+  async function post(url, body) {
+    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!response.ok) throw new Error(response.status);
+    return response;
+  }
+
+  function headline(r) {
+    const points = { Strong: 2, Partial: 1, Weak: 0 };
+    const total = points[r.interests.match] + points[r.skills.match] + points[r.career.match];
+    if (total >= 5) return 'Your major looks like a good fit';
+    if (total >= 3) return 'Your major fits you in some ways';
+    return 'Your major may not be the best fit';
+  }
+
+  function card(title, text, badge) {
+    const el = make('div', '', 'card');
+    const header = make('header', '');
+    header.append(make('span', title));
+    if (badge) header.append(make('span', { Strong: 'Good match', Partial: 'Some match', Weak: 'Low match' }[badge], badge));
+    el.append(header, make('p', text));
+    return el;
+  }
+
+  function showResult() {
+    $('headline').textContent = headline(report);
+    $('summary').textContent = report.summary;
+    $('ratings').replaceChildren(
+      card('What you enjoy', report.interests.reason, report.interests.match),
+      card("What you're good at", report.skills.reason, report.skills.match),
+      card('The job you want', report.career.reason, report.career.match));
+    $('majors').replaceChildren(...report.other_majors.map(m => card(m.name, m.why)));
+    $('steps').replaceChildren(...report.next_steps.map(s => make('li', s)));
+    $('log').replaceChildren();
+    $('ideas').replaceChildren(...IDEAS.map(text => {
+      const b = make('button', text, 'plain');
+      b.onclick = () => ask(text);
+      return b;
+    }));
+    messages = [];
+    show('result');
+  }
+
+  async function ask(text) {
+    const buttons = document.querySelectorAll('#ask button, #ideas button, #again');
+    buttons.forEach(b => b.disabled = true);
+    const question = make('div', text, 'msg user');
+    const reply = make('div', '…', 'msg');
+    $('log').append(question, reply);
+    const history = [...messages, { role: 'user', content: text }];
+    try {
+      const response = await post('/api/chat', { answers, report, messages: history });
+      let full = '';
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      for (let part; !(part = await reader.read()).done;) {
+        full += decoder.decode(part.value, { stream: true });
+        reply.textContent = full;
+      }
+      if (!full) throw new Error('empty reply');
+      messages = [...history, { role: 'assistant', content: full }];
+      $('message').value = '';
+    } catch {
+      question.remove();
+      reply.className = 'msg error';
+      reply.textContent = "That didn't work. Please ask again.";
+      $('message').value = text;
+    }
+    buttons.forEach(b => b.disabled = false);
+  }
+
+  $('quiz').oninput = () => { $('quiz-error').textContent = ''; };
+  $('start').onclick = showQuestion;
+  $('back').onclick = () => { saveAnswer(); step--; showQuestion(); };
+  $('again').onclick = () => { step = 0; answers = {}; $('message').value = ''; show('intro'); };
+  $('ask').onsubmit = event => {
+    event.preventDefault();
+    const text = $('message').value.trim();
+    if (text) ask(text);
+  };
+  $('quiz').onsubmit = async event => {
+    event.preventDefault();
+    if (!saveAnswer()) {
+      $('quiz-error').textContent = QUESTIONS[step].type === 'text' ? 'Please type your answer.' : 'Please pick at least one.';
+      return;
+    }
+    if (step < QUESTIONS.length - 1) { step++; return showQuestion(); }
+    show('wait');
+    try {
+      report = await (await post('/api/report', { answers })).json();
+      showResult();
+    } catch (err) {
+      if (err.message === '422') {
+        step = 0;
+        showQuestion();
+        $('quiz-error').textContent = "We don't know this major. Please check the spelling.";
+        return;
+      }
+      showQuestion();
+      $('quiz-error').textContent = "That didn't work. Your answers are still here, so please try again.";
+    }
+  };
+</script>
+</body>
+</html>
