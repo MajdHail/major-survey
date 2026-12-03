@@ -1,0 +1,10 @@
+.DS_Store
+.wrangler/
+node_modules/
+.env*
+.dev.vars*
+.claude/
+*.log
+*.mov
+*.mp4
+WhatsApp*
