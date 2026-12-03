@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Is your major right for you? (poster)</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { width: 595px; height: 841px; padding: 38px 44px 32px; display: flex; flex-direction: column; justify-content: space-between; background: #fff; color: #17252b; font: 13px/1.42 system-ui, sans-serif; overflow: hidden; }
+  h1 { font-size: 50px; text-wrap: balance; line-height: 1.02; letter-spacing: -1.4px; color: #0b6b62; }
+  .lead { font-size: 16px; line-height: 1.4; margin-top: 10px; max-width: 450px; }
+  .codes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .code { border: 2px solid #0b6b62; border-radius: 14px; padding: 14px 14px 12px; text-align: center; }
+  .code h2 { font-size: 21px; line-height: 1.2; }
+  .code img { width: 204px; height: 204px; display: block; margin: -6px auto -12px; }
+  .url { font-size: 10.5px; font-weight: 600; margin-top: 8px; white-space: nowrap; }
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 32px; }
+  .about h3 { font-size: 15px; color: #0b6b62; margin-bottom: 4px; }
+  footer { border-top: 1px solid #b7c4c7; padding-top: 10px; font-size: 11.5px; color: #43545b; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Is your major right for you?</h1>
+    <p class="lead">Answer 6 quick questions and see how well your major fits what you enjoy, what you're good at and the job you want.</p>
+  </header>
+
+  <section class="codes">
+    <div class="code">
+      <h2>1. Try the app</h2>
+      <p>Free, about 2 minutes</p>
+      <img src="app-qr.png" alt="QR code for the app">
+      <p class="url">major-fit.majd-nouryasin.workers.dev</p>
+    </div>
+    <div class="code">
+      <h2>2. Take the survey</h2>
+      <p>Help our project, about 3 minutes</p>
+      <img src="qr.png" alt="QR code for the survey">
+      <p class="url">majdhail.github.io/major-survey</p>
+    </div>
+  </section>
+
+  <section class="about">
+    <div>
+      <h3>What is this project?</h3>
+      <p>We're students working on a community service project. Our AI app helps you think about whether your major suits you.</p>
+    </div>
+    <div>
+      <h3>What will the app show me?</h3>
+      <p>How well your major fits you, three other majors you might like, and small steps to try. You can also ask it questions.</p>
+    </div>
+    <div>
+      <h3>Why is there a survey?</h3>
+      <p>It asks how you chose your major and how you feel about it now. Your answers help us understand what students need.</p>
+    </div>
+    <div>
+      <h3>What about my privacy?</h3>
+      <p>Neither one asks for your name. The app doesn't save your answers. Survey answers are saved and used only for this project.</p>
+    </div>
+  </section>
+
+  <footer>The app uses AI and can be wrong. Use it as a starting point, not a final answer.</footer>
+</body>
+</html>
