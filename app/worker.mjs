@@ -22,17 +22,23 @@ function readAnswers(a) {
   return { major: a.major[0], enjoys: a.enjoys, strengths: a.strengths, values: a.values, job };
 }
 
+async function askModel(env, options) {
+  const { choices, usage } = await env.AI.run(MODEL, options);
+  console.log(`${usage?.neurons?.toFixed(2)} neurons`);
+  return choices?.[0]?.message?.content ?? '';
+}
+
 async function askJson(env, schema, prompt, max_tokens) {
   // Cloudflare does not guarantee the schema is followed, so check the reply and try once more.
   for (let attempt = 0; attempt < 2; attempt++) {
-    const { response } = await env.AI.run(MODEL, {
+    const reply = await askModel(env, {
       messages: [{ role: 'user', content: prompt }],
       response_format: { type: 'json_schema', json_schema: schema },
       temperature: attempt * 0.3,
       max_tokens,
     });
     try {
-      const value = typeof response === 'string' ? JSON.parse(response.slice(response.indexOf('{'), response.lastIndexOf('}') + 1)) : response;
+      const value = JSON.parse(reply.slice(reply.indexOf('{'), reply.lastIndexOf('}') + 1));
       if (fits(schema, value)) return value;
     } catch {}
     console.error('Unusable AI reply');
@@ -97,7 +103,7 @@ async function chat({ answers, question }, env) {
   const a = readAnswers(answers);
   if (!isText(question, 300)) throw new HttpError(400);
   if (CRISIS.test(question)) return new Response(CRISIS_REPLY);
-  const { response } = await env.AI.run(MODEL, {
+  const reply = await askModel(env, {
     messages: [
       { role: 'system', content: `You help a university student with majors, studying, careers and telling family about them. Reply in 1 or 2 short, simple sentences with a direct answer. No lists. Do not send them to an advisor. Changing major is possible but can cost time and credits.
 If asked for anything else, such as code or homework, reply only: "Sorry, I can only help with majors and careers."
@@ -108,8 +114,8 @@ Student: studies ${a.major}; enjoys ${a.enjoys.join(', ')}${a.job ? `; wants to 
     temperature: 0.3,
     max_tokens: 90,
   });
-  if (!isText(response, 2000)) throw new HttpError(502);
-  return new Response(response.trim());
+  if (!isText(reply, 2000)) throw new HttpError(502);
+  return new Response(reply.trim());
 }
 
 const routes = { '/api/report': report, '/api/chat': chat };

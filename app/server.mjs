@@ -16,8 +16,7 @@ const env = {
       });
       if (!r.ok) throw new Error(`Ollama returned ${r.status}: ${await r.text()}`);
       const { message, prompt_eval_count: input, eval_count: output } = await r.json();
-      console.log(`${input} in, ${output} out, about ${((input * 1542 + output * 10158) / 1e6).toFixed(2)} neurons`);
-      return { response: message.content };
+      return { choices: [{ message }], usage: { neurons: (input * 1542 + output * 10158) / 1e6 } };
     },
   },
 };
