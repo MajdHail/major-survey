@@ -72,7 +72,6 @@
 
   <section id="result" hidden>
     <h1 id="headline" tabindex="-1"></h1>
-    <p id="summary"></p>
     <div id="ratings"></div>
     <h2>Other majors you might like</h2>
     <div id="majors"></div>
@@ -82,10 +81,10 @@
     <div id="log" aria-live="polite"></div>
     <div id="ideas"></div>
     <form id="ask" class="row">
-      <input class="text" id="message" maxlength="500" autocomplete="off" placeholder="Type your question" aria-label="Your question" required>
+      <input class="text" id="message" maxlength="300" autocomplete="off" placeholder="Type your question" aria-label="Your question" required>
       <button>Ask</button>
     </form>
-    <p class="muted" style="margin-top:1.5rem">This was written by a computer program (AI) and it can be wrong. Use it as a starting point, and talk to your academic advisor before you decide anything.</p>
+    <p class="muted" style="margin-top:1.5rem">This was written by a computer program (AI) and it can be wrong. Use it as a starting point, not a final answer.</p>
     <button id="again" class="plain">Start over</button>
   </section>
 </main>
@@ -101,7 +100,7 @@
   const IDEAS = ['What jobs can I get with my major?', 'What if I change my major?', 'How do I tell my family?'];
   const $ = id => document.getElementById(id);
   const sections = ['intro', 'quiz', 'wait', 'result'];
-  let step = 0, answers = {}, report, messages = [];
+  let step = 0, answers = {}, report;
 
   function make(tag, text, className = '') {
     const el = document.createElement(tag);
@@ -160,6 +159,13 @@
     return response;
   }
 
+  function problem(err) {
+    return {
+      429: 'Too many people are using this right now. Please wait a minute and try again.',
+      503: 'The free AI limit for today is used up. Please come back tomorrow.',
+    }[err.message];
+  }
+
   function headline(r) {
     const points = { Strong: 2, Partial: 1, Weak: 0 };
     const total = points[r.interests.match] + points[r.skills.match] + points[r.career.match];
@@ -179,7 +185,6 @@
 
   function showResult() {
     $('headline').textContent = headline(report);
-    $('summary').textContent = report.summary;
     $('ratings').replaceChildren(
       card('What you enjoy', report.interests.reason, report.interests.match),
       card("What you're good at", report.skills.reason, report.skills.match),
@@ -192,7 +197,6 @@
       b.onclick = () => ask(text);
       return b;
     }));
-    messages = [];
     show('result');
   }
 
@@ -202,23 +206,13 @@
     const question = make('div', text, 'msg user');
     const reply = make('div', '…', 'msg');
     $('log').append(question, reply);
-    const history = [...messages, { role: 'user', content: text }];
     try {
-      const response = await post('/api/chat', { answers, report, messages: history });
-      let full = '';
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      for (let part; !(part = await reader.read()).done;) {
-        full += decoder.decode(part.value, { stream: true });
-        reply.textContent = full;
-      }
-      if (!full) throw new Error('empty reply');
-      messages = [...history, { role: 'assistant', content: full }];
+      reply.textContent = await (await post('/api/chat', { answers, question: text })).text();
       $('message').value = '';
-    } catch {
+    } catch (err) {
       question.remove();
       reply.className = 'msg error';
-      reply.textContent = "That didn't work. Please ask again.";
+      reply.textContent = problem(err) || "That didn't work. Please ask again.";
       $('message').value = text;
     }
     buttons.forEach(b => b.disabled = false);
@@ -252,7 +246,7 @@
         return;
       }
       showQuestion();
-      $('quiz-error').textContent = "That didn't work. Your answers are still here, so please try again.";
+      $('quiz-error').textContent = problem(err) || "That didn't work. Your answers are still here, so please try again.";
     }
   };
 </script>
