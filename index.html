@@ -21,11 +21,11 @@
   .option { display: flex; align-items: center; gap: .7rem; min-height: 44px; padding: .4rem .6rem; border-radius: 8px; cursor: pointer; }
   .option:has(:checked), .scale label:has(:checked) { background: var(--tint); }
   input[type=radio], input[type=checkbox] { width: 1.2rem; height: 1.2rem; margin: 0; flex: none; accent-color: var(--accent); }
-  input[type=text], input[type=email], textarea { width: 100%; padding: .7rem; font: inherit; color: inherit; background: #fff; border: 1px solid #84949a; border-radius: 8px; }
+  input[type=text], textarea { width: 100%; padding: .7rem; font: inherit; color: inherit; background: #fff; border: 1px solid #84949a; border-radius: 8px; }
   .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: .25rem; }
   .scale label { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .6rem 0; border-radius: 8px; cursor: pointer; }
   .ends { display: flex; justify-content: space-between; }
-  button { width: 100%; padding: 1rem; font: inherit; font-weight: 700; color: #fff; background: var(--accent); border: 0; border-radius: 10px; cursor: pointer; }
+  button, .button { display: block; width: 100%; text-align: center; text-decoration: none; padding: 1rem; font: inherit; font-weight: 700; color: #fff; background: var(--accent); border: 0; border-radius: 10px; cursor: pointer; }
   button:disabled { opacity: .6; cursor: wait; }
   :focus-visible { outline: 3px solid #e09f3e; outline-offset: 2px; }
   #error { color: var(--error); font-weight: 600; }
@@ -137,10 +137,6 @@
         <label for="wish">What should it help you with most? <span class="muted">Optional</span></label>
         <textarea id="wish" name="app_wish" rows="3" maxlength="1000"></textarea>
       </div>
-      <div class="field">
-        <label for="email">Want to try the app when it's ready? Leave your email. <span class="muted">Optional. It will be stored with your answers, so leave it blank to stay anonymous.</span></label>
-        <input type="email" id="email" name="email" maxlength="254" autocomplete="email">
-      </div>
 
       <p id="error" role="alert"></p>
       <button>Send my answers</button>
@@ -149,7 +145,8 @@
 
   <div id="thanks" tabindex="-1" hidden>
     <h1>Thank you!</h1>
-    <p>Your answers were sent. You can close this page now.</p>
+    <p>Your answers were sent. Want to see how well your major fits you? Try our app. It's free and takes about 2 minutes.</p>
+    <a class="button" href="https://major-fit.majd-nouryasin.workers.dev">Try the app</a>
   </div>
 </main>
 <script>
