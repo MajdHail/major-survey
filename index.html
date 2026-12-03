@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Is your major right for you?</title>
+<link rel="icon" href="app/public/logo.jpg">
 <meta name="description" content="A 3-minute student survey about choosing a major.">
 <style>
   :root { --ink: #17252b; --muted: #55666d; --line: #cbd5d8; --bg: #f3f6f6; --card: #fff; --accent: #0b6b62; --tint: #e0f0ee; --error: #b3261e; }
@@ -28,10 +29,13 @@
   button:disabled { opacity: .6; cursor: wait; }
   :focus-visible { outline: 3px solid #e09f3e; outline-offset: 2px; }
   #error { color: var(--error); font-weight: 600; }
+  .brand { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.5rem; font-weight: 700; }
+  .brand img { width: 56px; height: 56px; border-radius: 50%; }
 </style>
 </head>
 <body>
 <main>
+  <div class="brand"><img src="app/public/logo.jpg" alt="">Singularity - ELO 2026</div>
   <div id="survey">
     <h1>Is your major right for you?</h1>
     <p>We're students working on a community service project: an AI app that helps university students see whether their major fits them. Your answers will shape it.</p>

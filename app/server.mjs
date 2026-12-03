@@ -25,6 +25,9 @@ http.createServer(async (req, res) => {
   if (req.method === 'GET' && req.url === '/') {
     return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(readFileSync(new URL('public/index.html', import.meta.url)));
   }
+  if (req.method === 'GET' && req.url === '/logo.jpg') {
+    return res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(readFileSync(new URL('public/logo.jpg', import.meta.url)));
+  }
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
   const body = req.method === 'POST' ? Buffer.concat(chunks) : undefined;
