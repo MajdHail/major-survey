@@ -47,3 +47,9 @@ if (process.argv.includes('-v')) {
     console.log(`\n> ${question}\n${await (await ask('/api/chat', { answers, question })).text()}`);
   }
 }
+
+for (const bad of [{}, { major: 'Law', year: '9', fits_interests: '3', fits_skills: '3', fits_career: '3', changing_major: 'Never', would_use_app: 'Yes' }]) {
+  const { status } = await ask('/api/survey', bad);
+  console.log(`${status === 400 ? 'ok  ' : 'FAIL'} survey rejects bad answers (${status})`);
+  if (status !== 400) process.exitCode = 1;
+}

@@ -118,7 +118,32 @@ Student: studies ${a.major}; enjoys ${a.enjoys.join(', ')}${a.job ? `; wants to 
   return new Response(reply.trim());
 }
 
-const routes = { '/api/report': report, '/api/chat': chat };
+const oneOf = (...options) => v => options.includes(v);
+const optional = max => v => v === undefined || isText(v, max);
+const SURVEY = {
+  major: v => isText(v, 100),
+  year: oneOf('1', '2', '3', '4', '5+'),
+  reasons: optional(300),
+  fits_interests: oneOf('1', '2', '3', '4', '5'),
+  fits_skills: oneOf('1', '2', '3', '4', '5'),
+  fits_career: oneOf('1', '2', '3', '4', '5'),
+  changing_major: oneOf('Never', 'Sometimes', 'Seriously', 'Already changed'),
+  strengths: optional(300),
+  career_goal: optional(200),
+  would_use_app: oneOf('Yes', 'Maybe', 'No'),
+  app_wish: optional(2000),
+  email: optional(254),
+};
+
+async function survey(data, env) {
+  const names = Object.keys(SURVEY);
+  if (!names.every(name => SURVEY[name](data[name]))) throw new HttpError(400);
+  await env.DB.prepare(`INSERT INTO answers (${names}) VALUES (${names.map(() => '?')})`).bind(...names.map(name => data[name] ?? null)).run();
+  // The survey page is on GitHub Pages, so the browser needs permission to read this reply.
+  return new Response('ok', { headers: { 'Access-Control-Allow-Origin': 'https://majdhail.github.io' } });
+}
+
+const routes = { '/api/report': report, '/api/chat': chat, '/api/survey': survey };
 
 export default {
   async fetch(request, env) {

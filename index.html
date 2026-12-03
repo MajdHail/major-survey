@@ -39,13 +39,13 @@
   <div id="survey">
     <h1>Is your major right for you?</h1>
     <p>We're students working on a community service project: an AI app that helps university students see whether their major fits them. Your answers will shape it.</p>
-    <p class="muted">About 3 minutes. Taking part is voluntary and we don't ask for your name. Answers are collected through Formspree and used only for this project.</p>
+    <p class="muted">About 3 minutes. Taking part is voluntary and we don't ask for your name. Answers are stored privately on Cloudflare and used only for this project.</p>
 
-    <form id="form" action="https://formspree.io/f/xnpdebrk" method="POST">
+    <form id="form" action="https://major-fit.majd-nouryasin.workers.dev/api/survey" method="POST">
       <h2>You and your major</h2>
       <div class="field">
         <label for="major">What is your major?</label>
-        <input type="text" id="major" name="major" maxlength="100" required>
+        <input type="text" id="major" name="major" maxlength="100" pattern=".*\S.*" title="Please type your major" required>
       </div>
       <fieldset>
         <legend>What year are you in?</legend>
@@ -139,7 +139,7 @@
       </div>
       <div class="field">
         <label for="email">Want to try the app when it's ready? Leave your email. <span class="muted">Optional. It will be stored with your answers, so leave it blank to stay anonymous.</span></label>
-        <input type="email" id="email" name="email" autocomplete="email">
+        <input type="email" id="email" name="email" maxlength="254" autocomplete="email">
       </div>
 
       <p id="error" role="alert"></p>
@@ -171,7 +171,6 @@
     try {
       const response = await fetch(form.action, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(answers),
       });
       if (!response.ok) throw new Error(response.status);
